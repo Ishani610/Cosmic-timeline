@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Timeline Explorer</title>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+    <div class="starfield" id="starfield"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🌌 COSMIC TIMELINE EXPLORER</h1>
+            <p class="subtitle">"On This Day, But Make It Cosmic" - Discover astronomical events throughout history</p>
+            
+            <div class="date-selector">
+                <input type="date" class="date-input" id="selectedDate" />
+                <button class="cosmic-btn" onclick="exploreDate()">🚀 Explore This Date</button>
+                <button class="cosmic-btn" onclick="randomCosmicEvent()">🎲 Random Cosmic Event</button>
+            </div>
+        </div>
+
+        <div class="cosmic-visualization">
+            <div class="sun"></div>
+            <div class="planet earth"></div>
+            <div class="planet mars"></div>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat-card">
+                <div class="stat-number" id="eventsFound">0</div>
+                <div class="stat-label">Cosmic Events Discovered</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="yearsSpanned">0</div>
+                <div class="stat-label">Years of History</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="astronomers">0</div>
+                <div class="stat-label">Notable Astronomers</div>
+            </div>
+        </div>
+
+        <div class="timeline-container">
+            <div class="timeline" id="timeline">
+                <div class="loading-animation" id="loadingAnimation">
+                    <div class="cosmic-loader"></div>
+                    <p>Scanning the cosmic archives...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Historical astronomical events database
+        const cosmicEvents = [
+            {
+                date: "1969-07-20",
+                title: "Apollo 11 Moon Landing",
+                description: "Neil Armstrong and Buzz Aldrin became the first humans to walk on the Moon, marking humanity's greatest leap into the cosmos.",
+                significance: "This achievement demonstrated humanity's capability to explore beyond Earth and inspired generations of space explorers.",
+                category: "space_exploration"
+            },
+            {
+                date: "1610-01-07",
+                title: "Galileo Discovers Jupiter's Moons",
+                description: "Galileo Galilei first observed the four largest moons of Jupiter through his telescope, revolutionizing our understanding of the solar system.",
+                significance: "This discovery provided crucial evidence for the heliocentric model of the solar system.",
+                category: "discovery"
+            },
+            {
+                date: "1781-03-13",
+                title: "Discovery of Uranus",
+                description: "William Herschel discovered Uranus, the first planet found using a telescope, doubling the known size of our solar system.",
+                significance: "This discovery showed that there were worlds beyond what ancient astronomers knew, expanding our cosmic perspective.",
+                category: "discovery"
+            },
+            {
+                date: "1990-04-24",
+                title: "Hubble Space Telescope Launch",
+                description: "The Hubble Space Telescope was launched, providing unprecedented views of the universe from outside Earth's atmosphere.",
+                significance: "Hubble has revealed the beauty and complexity of the cosmos, from nearby planets to distant galaxies.",
+                category: "space_exploration"
+            },
+            {
+                date: "1995-10-06",
+                title: "First Exoplanet Discovery",
+                description: "Michel Mayor and Didier Queloz discovered 51 Eridani b, the first planet orbiting a sun-like star outside our solar system.",
+                significance: "This discovery opened the door to finding thousands of exoplanets and potential life beyond Earth.",
+                category: "discovery"
+            },
+            {
+                date: "1969-07-16",
+                title: "Apollo 11 Launch",
+                description: "The historic mission that would take humans to the Moon for the first time launched from Kennedy Space Center.",
+                significance: "The beginning of humanity's most ambitious journey to another celestial body.",
+                category: "space_exploration"
+            },
+            {
+                date: "1543-05-24",
+                title: "Copernicus' Heliocentric Theory Published",
+                description: "Nicolaus Copernicus published 'De revolutionibus orbium coelestium', proposing that the Sun is at the center of the solar system.",
+                significance: "This revolutionary theory changed our understanding of Earth's place in the universe.",
+                category: "theory"
+            },
+            {
+                date: "1686-07-05",
+                title: "Newton's Principia Published",
+                description: "Isaac Newton published 'Principia Mathematica', explaining the laws of motion and universal gravitation.",
+                significance: "These laws explained how planets orbit the Sun and laid the foundation for modern physics.",
+                category: "theory"
+            },
+            {
+                date: "2019-04-10",
+                title: "First Black Hole Image",
+                description: "The Event Horizon Telescope team released the first image of a black hole, located in galaxy M87.",
+                significance: "This image provided visual proof of Einstein's predictions about black holes and gravity.",
+                category: "discovery"
+            },
+            {
+                date: "1957-10-04",
+                title: "Sputnik 1 Launch",
+                description: "The Soviet Union launched Sputnik 1, the first artificial satellite, beginning the Space Age.",
+                significance: "This event marked humanity's first step into space and started the space race.",
+                category: "space_exploration"
+            }
+        ];
+
+        let currentEvents = [];
+
+        // Initialize the page
+        function init() {
+            createStarfield();
+            createCosmicParticles();
+            setTodayDate();
+            setTimeout(() => {
+                hideLoading();
+                showWelcomeEvents();
+            }, 2000);
+        }
+
+        // Create animated starfield
+        function createStarfield() {
+            const starfield = document.getElementById('starfield');
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 4 + 's';
+                starfield.appendChild(star);
+            }
+        }
+
+        // Create floating cosmic particles
+        function createCosmicParticles() {
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'cosmic-particle';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.animationDelay = Math.random() * 20 + 's';
+                    document.body.appendChild(particle);
+                    
+                    setTimeout(() => {
+                        particle.remove();
+                    }, 20000);
+                }, i * 1000);
+            }
+        }
+
+        // Set today's date as default
+        function setTodayDate() {
+            const today = new Date();
+            const dateString = today.toISOString().split('T')[0];
+            document.getElementById('selectedDate').value = dateString;
+        }
+
+        // Show welcome events
+        function showWelcomeEvents() {
+            const randomEvents = cosmicEvents.sort(() => 0.5 - Math.random()).slice(0, 5);
+            displayEvents(randomEvents);
+            updateStats(randomEvents);
+        }
+
+        // Explore specific date
+        function exploreDate() {
+            showLoading();
+            const selectedDate = document.getElementById('selectedDate').value;
+            
+            setTimeout(() => {
+                const monthDay = selectedDate.substring(5); // Get MM-DD part
+                const eventsOnThisDay = cosmicEvents.filter(event => 
+                    event.date.substring(5) === monthDay
+                );
+                
+                if (eventsOnThisDay.length === 0) {
+                    // Show related events if no exact match
+                    const relatedEvents = cosmicEvents.sort(() => 0.5 - Math.random()).slice(0, 3);
+                    displayEvents(relatedEvents, `No cosmic events found for this exact date, but here are some fascinating discoveries from history:`);
+                } else {
+                    displayEvents(eventsOnThisDay, `Cosmic events that occurred on ${formatDate(selectedDate)}:`);
+                }
+                
+                hideLoading();
+            }, 1500);
+        }
+
+        // Show random cosmic event
+        function randomCosmicEvent() {
+            showLoading();
+            
+            setTimeout(() => {
+                const randomEvent = cosmicEvents[Math.floor(Math.random() * cosmicEvents.length)];
+                displayEvents([randomEvent], "Random cosmic discovery:");
+                hideLoading();
+            }, 1000);
+        }
+
+        // Display events in timeline
+        function displayEvents(events, title = "Cosmic Timeline") {
+            currentEvents = events;
+            const timeline = document.getElementById('timeline');
+            
+            timeline.innerHTML = title ? `<h2 style="text-align: center; color: #64ffda; margin-bottom: 30px;">${title}</h2>` : '';
+            
+            events.forEach((event, index) => {
+                const eventDiv = document.createElement('div');
+                eventDiv.className = `timeline-event ${index % 2 === 0 ? 'left' : 'right'}`;
+                
+                eventDiv.innerHTML = `
+                    <div class="event-content" onclick="showEventDetails('${event.date}')">
+                        <div class="event-date">${formatDate(event.date)}</div>
+                        <div class="event-title">${event.title}</div>
+                        <div class="event-description">${event.description}</div>
+                        <div class="event-significance">${event.significance}</div>
+                    </div>
+                `;
+                
+                timeline.appendChild(eventDiv);
+                
+                // Animate events appearing
+                setTimeout(() => {
+                    eventDiv.classList.add('animate');
+                }, index * 200);
+            });
+            
+            updateStats(events);
+        }
+
+        // Show event details
+        function showEventDetails(date) {
+            const event = cosmicEvents.find(e => e.date === date);
+            if (event) {
+                alert(`🌟 ${event.title}\n\n📅 Date: ${formatDate(event.date)}\n\n📝 ${event.description}\n\n✨ Significance: ${event.significance}`);
+            }
+        }
+
+        // Update statistics
+        function updateStats(events) {
+            document.getElementById('eventsFound').textContent = events.length;
+            
+            const years = events.map(e => new Date(e.date).getFullYear());
+            const yearSpan = years.length > 1 ? Math.max(...years) - Math.min(...years) : 0;
+            document.getElementById('yearsSpanned').textContent = yearSpan;
+            
+            // Count unique astronomers/scientists mentioned
+            const scientistCount = events.length; // Simplified count
+            document.getElementById('astronomers').textContent = scientistCount;
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        // Show/hide loading animation
+        function showLoading() {
+            document.getElementById('timeline').innerHTML = `
+                <div class="loading-animation">
+                    <div class="cosmic-loader"></div>
+                    <p>Scanning the cosmic archives...</p>
+                </div>
+            `;
+        }
+
+        function hideLoading() {
+            // Loading will be replaced by actual content
+        }
+
+        // Initialize page when loaded
+        window.addEventListener('load', init);
+
+        // Continuously create new cosmic particles
+        setInterval(createCosmicParticles, 20000);
+    </script>
+</body>
+</html>
