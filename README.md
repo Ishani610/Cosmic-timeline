@@ -20,6 +20,13 @@
 
 ---
 
+## 🌐 Live Demo
+
+Check out the live demo of **Cosmic Timeline** here:  
+[🔗 Live Demo](https://scintillating-torte-6d573c.netlify.app/)
+
+---
+
 ## 📸 Preview
 
 
